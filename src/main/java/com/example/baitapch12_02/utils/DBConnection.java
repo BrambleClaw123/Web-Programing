@@ -1,4 +1,4 @@
-package com.example.baitapch12_02.data;
+package com.example.baitapch12_02.utils;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -10,7 +10,7 @@ public class DBConnection {
         try {
             Class.forName("org.postgresql.Driver");
         } catch (ClassNotFoundException e) {
-            throw new SQLException("Không tìm thấy PostgreSQL driver", e);
+            throw new SQLException("Error loading the database driver.", e);
         }
         return DriverManager.getConnection(
                 env("DB_URL", "jdbc:postgresql://localhost:5432/baitap"),
