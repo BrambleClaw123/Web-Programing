@@ -1,7 +1,7 @@
-package com.example.baitapch12_03.controller;
+package com.example.controller;
 
-import com.example.baitapch12_03.business.User;
-import com.example.baitapch12_03.data.UserDB;
+import com.example.business.User;
+import com.example.data.UserDB;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
