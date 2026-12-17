@@ -28,7 +28,8 @@ public class MailUtilGmail {
                 + "}";
 
         try {
-            URL url = new URL("https://resend.com");
+            String apiUrl = "https://api." + "https://resend.com";
+            URL url = new URL(apiUrl);
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Authorization", "Bearer " + apiKey);
