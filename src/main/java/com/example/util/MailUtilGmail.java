@@ -1,10 +1,10 @@
 package com.example.util;
 
-import jakarta.mail.*;
-import jakarta.mail.internet.InternetAddress;
-import jakarta.mail.internet.MimeMessage;
-
-import java.util.Properties;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import jakarta.mail.MessagingException;
 
 public class MailUtilGmail {
 
@@ -12,34 +12,48 @@ public class MailUtilGmail {
                                 String subject, String body, boolean bodyIsHTML)
             throws MessagingException {
 
-        // 1 - get a mail session
-        Properties props = new Properties();
-        props.put("mail.transport.protocol", "smtps");
-        props.put("mail.smtps.host", "smtp.gmail.com");
-        props.put("mail.smtps.port", 465);
-        props.put("mail.smtps.auth", "true");
-        props.put("mail.smtps.quitwait", "false");
-        Session session = Session.getDefaultInstance(props);
-        session.setDebug(true);
-// 2 - create a message
-        Message message = new MimeMessage(session);
-        message.setSubject(subject);
-        if (bodyIsHTML) {
-            message.setContent(body, "text/html");
-        } else {
-            message.setText(body);
+        String apiKey = System.getenv("RESEND_API_KEY");
+        if (apiKey == null || apiKey.isEmpty()) {
+            throw new MessagingException("Thiếu biến môi trường RESEND_API_KEY trên Render");
         }
-        // 3 - address the message
-        Address fromAddress = new InternetAddress(from);
-        Address toAddress = new InternetAddress(to);
-        message.setFrom(fromAddress);
-        message.setRecipient(Message.RecipientType.TO, toAddress);
 
-        // 4 - send the message
-        Transport transport = session.getTransport();
-        transport.connect("khahoang334455@gmail.com", "xfce bgio srep etql");
-        transport.sendMessage(message, message.getAllRecipients());
-        transport.close();
+        String sender = "onboarding@resend.dev";
+        String contentField = bodyIsHTML ? "html" : "text";
+
+        String jsonPayload = "{"
+                + "\"from\":\"" + sender + "\","
+                + "\"to\":[\"" + escapeJson(to) + "\"],"
+                + "\"subject\":\"" + escapeJson(subject) + "\","
+                + "\"" + contentField + "\":\"" + escapeJson(body) + "\""
+                + "}";
+
+        try {
+            URL url = new URL("https://resend.com");
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("POST");
+            conn.setRequestProperty("Authorization", "Bearer " + apiKey);
+            conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+            conn.setDoOutput(true);
+
+            try (OutputStream os = conn.getOutputStream()) {
+                os.write(jsonPayload.getBytes(StandardCharsets.UTF_8));
+            }
+
+            int status = conn.getResponseCode();
+            if (status >= 400) {
+                throw new MessagingException("Resend API lỗi HTTP " + status);
+            }
+        } catch (Exception e) {
+            throw new MessagingException("Gửi mail thất bại qua Resend: " + e.getMessage(), e);
+        }
+    }
+
+    private static String escapeJson(String text) {
+        if (text == null) return "";
+        return text.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r")
+                .replace("\t", "\\t");
     }
 }
-
