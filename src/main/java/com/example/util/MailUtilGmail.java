@@ -13,7 +13,7 @@ public class MailUtilGmail {
         // 1 - Cấu hình SMTP Brevo cổng 2525 (không bị Render chặn)
         Properties props = new Properties();
         props.put("mail.transport.protocol", "smtp");
-        props.put("mail.smtp.host", "https://brevo.com");
+        props.put("mail.smtp.host", "smtp-relay.brevo.com");
         props.put("mail.smtp.port", 2525);
         props.put("mail.smtp.auth", "true");
         props.put("mail.smtp.starttls.enable", "true");
@@ -41,7 +41,7 @@ public class MailUtilGmail {
         String smtpKey = System.getenv("BREVO_SMTP_KEY");
 
         Transport transport = session.getTransport();
-        transport.connect("https://brevo.com", smtpUser, smtpKey);
+        transport.connect("smtp-relay.brevo.com", smtpUser, smtpKey);
         transport.sendMessage(message, message.getAllRecipients());
         transport.close();
     }
